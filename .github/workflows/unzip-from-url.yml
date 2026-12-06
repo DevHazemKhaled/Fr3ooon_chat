@@ -6,7 +6,7 @@ on:
       drive_url:
         description: 'Google Drive share link'
         required: true
-        default: 'https://www.dropbox.com/scl/fi/7tnus0h3y0ieivalxqj07/chat_fr3onv1.zip?rlkey=g3sqefys8l20qoibkkq8o7ey0&st=v3diyasz&dl=1'
+        default: 'https://drive.google.com/file/d/1OuF-ShcPTndnb6X2CFkLJwa6t_yFigUF/view?usp=drive_link'
       target_dir:
         description: 'Target folder inside the repo (use . for root)'
         required: true
