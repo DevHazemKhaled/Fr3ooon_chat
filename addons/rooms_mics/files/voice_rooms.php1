@@ -1,0 +1,553 @@
+<?php
+$vr_settings = addonsDetails('voice_rooms');
+if(!empty($vr_settings) && isset($vr_settings['custom1']) && $vr_settings['custom1'] == '1'){
+    global $data, $mysqli;
+    // Use the same permission level as action.php so the requests button
+    // is shown exactly to the staff who can approve/reject requests.
+    $vr_is_admin_server = isset($data['user_rank']) && (int)$data['user_rank'] >= 90;
+    $current_room = isset($data['user_roomid']) ? (int)$data['user_roomid'] : 0;
+    $vr_room_enabled = true;
+    if($current_room > 0 && isset($mysqli)){
+        $vrq = $mysqli->query("SELECT enabled, app_id, app_cert FROM boom_voice_rooms_settings WHERE room_id='$current_room' LIMIT 1");
+        if($vrq && $vrq->num_rows){
+            $vrr = $vrq->fetch_assoc();
+            $vr_room_enabled = ((int)$vrr['enabled'] === 1);
+        } else {
+            $allowed_rooms = (isset($vr_settings['custom4']) && $vr_settings['custom4'] !== '') ? array_map('trim', explode(',', $vr_settings['custom4'])) : array('all');
+            $vr_room_enabled = in_array('all', $allowed_rooms, true) || in_array((string)$current_room, $allowed_rooms, true);
+        }
+    }
+    if($vr_room_enabled){
+        $vr_request_count = 0;
+        if($vr_is_admin_server && isset($mysqli)){
+            $vr_requests_table_check = $mysqli->query("SELECT COUNT(*) AS total FROM boom_voice_rooms_requests_v53 WHERE status='pending'");
+            if($vr_requests_table_check){
+                $vr_request_count = (int)$vr_requests_table_check->fetch_assoc()['total'];
+            }
+        }
+?>
+<style id="vr_custom_style">
+#voice_rooms_container{
+ position:absolute!important; top:8px!important; left:0!important; right:0!important;
+ width:100%!important; height:58px!important; min-height:58px!important;
+ display:flex!important; align-items:center!important; justify-content:center!important;
+ gap:8px!important; padding:5px!important; margin:0!important; box-sizing:border-box!important;
+ direction:ltr!important; z-index:180!important; pointer-events:auto!important;
+ background:transparent!important;
+}
+#voice_rooms_container .vr_toggle_btn,#voice_rooms_container .vr_mic_slot,#voice_rooms_container .vr_speaker_btn{box-sizing:border-box!important;cursor:pointer!important;display:flex!important;align-items:center!important;justify-content:center!important;}
+#voice_rooms_container .vr_toggle_btn{width:34px!important;height:34px!important;min-width:34px!important;border-radius:50%!important;}
+#voice_rooms_container .vr_requests_btn{position:relative!important;width:38px!important;height:38px!important;min-width:38px!important;border-radius:50%!important;background:#777!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 1px 3px rgba(0,0,0,.3)!important;cursor:pointer!important;display:<?php echo $vr_is_admin_server ? 'flex' : 'none'; ?>!important;align-items:center!important;justify-content:center!important;z-index:20!important;}
+#voice_rooms_container .vr_requests_btn i{font-size:17px!important;color:#fff!important;}
+#voice_rooms_container .vr_requests_badge{position:absolute!important;top:-7px!important;right:-7px!important;min-width:18px!important;height:18px!important;padding:0 4px!important;border-radius:10px!important;background:#e53935!important;color:#fff!important;border:2px solid #fff!important;font-size:10px!important;font-weight:bold!important;line-height:14px!important;text-align:center!important;display:flex!important;align-items:center!important;justify-content:center!important;z-index:30!important;}
+#voice_rooms_container .vr_mics_wrapper{display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;flex:0 0 auto!important;}
+#voice_rooms_container .vr_mic_slot{position:relative!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;border-radius:10px!important;background:#ff9800!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 1px 3px rgba(0,0,0,.25)!important; transition: all 0.2s ease-in-out!important;}
+
+#voice_rooms_container .vr_mic_avatar {
+ position:absolute!important; top:0!important; left:0!important;
+ width:100%!important; height:100%!important; border-radius:8px!important;
+ object-fit:cover!important; z-index:1!important; display:none!important; opacity:1!important;
+}
+#voice_rooms_container .vr_mic_slot.vr_occupied .vr_mic_avatar {display:block!important;}
+
+#voice_rooms_container .vr_mic_slot i{display:block!important;color:#fff!important;font-size:19px!important;line-height:1!important; z-index:2!important; position:relative!important; text-shadow:0 1px 2px #000!important;}
+
+#voice_rooms_container .vr_mic_slot.vr_occupied i {
+    display: none !important;
+}
+
+
+
+#voice_rooms_container .vr_mic_num{position:absolute!important;bottom:-6px!important;right:-6px!important;width:17px!important;height:17px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#ff9800!important;color:#fff!important;border:2px solid #fff!important;font-size:10px!important;font-weight:bold!important;line-height:1!important; z-index:3!important;}
+
+
+#voice_rooms_container .vr_mic_slot.vr_mic_active{background:#2196f3!important;} 
+#voice_rooms_container .vr_mic_slot.vr_is_speaking{background:#19b91d!important; box-shadow:0 0 10px #19b91d!important; border-color:#fff!important;} 
+#voice_rooms_container .vr_mic_slot.vr_mic_muted{background:#888!important;}
+
+#voice_rooms_container .vr_speaker_btn{width:58px!important;height:42px!important;min-width:58px!important;border-radius:10px!important;background:#16c516!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 1px 3px rgba(0,0,0,.25)!important;}
+#voice_rooms_container .vr_speaker_btn i{color:#fff!important;font-size:20px!important;}
+#voice_rooms_container .vr_speaker_btn.vr_muted{background:#d22!important;}
+#voice_rooms_container .vr_live_dot{width:13px!important;height:13px!important;min-width:13px!important;border-radius:50%!important;background:red!important;box-shadow:0 0 7px red!important;display:block!important;}
+#voice_rooms_container.vr_collapsed .vr_mics_wrapper,#voice_rooms_container.vr_collapsed .vr_speaker_btn,#voice_rooms_container.vr_collapsed .vr_live_dot{display:none!important;}
+@media(max-width:700px){#voice_rooms_container{gap:4px!important;overflow:visible!important;}#voice_rooms_container .vr_mics_wrapper{gap:4px!important;}#voice_rooms_container .vr_mic_slot{width:38px!important;min-width:38px!important;max-width:38px!important;height:38px!important;}#voice_rooms_container .vr_speaker_btn{width:48px!important;min-width:48px!important;height:38px!important;}}
+
+#voice_rooms_container .vr_mic_name{position:absolute!important;left:50%!important;bottom:1px!important;transform:translateX(-50%)!important;max-width:36px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:7px!important;line-height:9px!important;color:#fff!important;text-shadow:0 1px 2px #000!important;display:none!important;z-index:3!important;pointer-events:none!important;}
+#voice_rooms_container .vr_mic_slot.vr_occupied .vr_mic_name{display:block!important;}
+</style>
+<div id="voice_rooms_container">
+ <div class="vr_toggle_btn theme_btn" id="vr_toggle" title="إخفاء/إظهار المايكات"><i class="fa fa-chevron-up"></i></div>
+ <div class="vr_mics_wrapper" id="vr_mics_box">
+  <div class="vr_mic_slot" data-slot="1"><img class="vr_mic_avatar" src=""><i class="fa fa-microphone"></i><div class="vr_mic_num">1</div><div class="vr_mic_name"></div></div>
+  <div class="vr_mic_slot" data-slot="2"><img class="vr_mic_avatar" src=""><i class="fa fa-microphone"></i><div class="vr_mic_num">2</div><div class="vr_mic_name"></div></div>
+  <div class="vr_mic_slot" data-slot="3"><img class="vr_mic_avatar" src=""><i class="fa fa-microphone"></i><div class="vr_mic_num">3</div><div class="vr_mic_name"></div></div>
+  <div class="vr_mic_slot" data-slot="4"><img class="vr_mic_avatar" src=""><i class="fa fa-microphone"></i><div class="vr_mic_num">4</div><div class="vr_mic_name"></div></div>
+  <div class="vr_mic_slot" data-slot="5"><img class="vr_mic_avatar" src=""><i class="fa fa-microphone"></i><div class="vr_mic_num">5</div><div class="vr_mic_name"></div></div>
+ </div>
+ <div class="vr_speaker_btn" id="vr_speaker" title="كتم/تشغيل السماعة"><i class="fa fa-volume-up"></i></div>
+ <div class="vr_live_dot"></div>
+ <div class="vr_requests_btn" id="vr_requests_btn" title="طلبات المايك">
+  <i class="fa fa-chevron-right"></i>
+  <span class="vr_requests_badge" id="vr_requests_badge"><?php echo (int)$vr_request_count; ?></span>
+</div>
+</div>
+<script>
+
+// CodyChat 10.1 can inject the same addon more than once. Stop the
+// PREVIOUS LIVE INSTANCE synchronously before this copy is allowed to start.
+var vrGlobalGeneration=(window.__voiceRoomsGeneration||0)+1;
+var vrRuntime=window.__voiceRoomsRuntime || (window.__voiceRoomsRuntime={clients:[],tracks:[],generation:0});
+function vrRuntimeStopAll(){
+  var clients=(vrRuntime.clients||[]).slice();
+  var tracks=(vrRuntime.tracks||[]).slice();
+  vrRuntime.clients=[]; vrRuntime.tracks=[];
+  tracks.forEach(function(t){
+    try{ if(t && typeof t.setEnabled==='function') t.setEnabled(false); }catch(e){}
+    try{ if(t && typeof t.stop==='function') t.stop(); }catch(e){}
+    try{ if(t && typeof t.close==='function') t.close(); }catch(e){}
+  });
+  clients.forEach(function(c){
+    try{ if(c && typeof c.unpublish==='function'){ var ps=c.localTracks||[]; if(ps && ps.length){ try{ c.unpublish(ps).catch(function(){}); }catch(e){} } } }catch(e){}
+    try{ if(c && typeof c.leave==='function') c.leave().catch(function(){}); }catch(e){}
+  });
+}
+try{ vrRuntimeStopAll(); }catch(e){}
+if(window.__voiceRoomsInstance && typeof window.__voiceRoomsInstance.stop==='function'){
+  try{ window.__voiceRoomsInstance.stop(); }catch(e){ console.log('voice rooms previous instance stop',e); }
+}
+window.__voiceRoomsGeneration=vrGlobalGeneration;
+vrRuntime.generation=vrGlobalGeneration;
+var vrGlobalStopped=false;
+$(function(){
+'use strict';
+if(window.__voiceRoomsGeneration!==vrGlobalGeneration || vrGlobalStopped)return;
+var vrClient=null, vrLocalTrack=null, vrJoined=false, vrStarting=false, vrMySlot=0, vrVoluntaryLeave=false, vrSpeakerMuted=false, vrRemoteTracks={}, vrUidMap={}, vrLocalMuted=false, vrStoppingMic=false, vrMissingSlotChecks=0, vrCleanupDone=false, vrConnectTimer=null, vrHeartbeatTimer=null, vrStateTimer=null, vrControlTimer=null, vrIsAdmin=<?php echo $vr_is_admin_server ? 'true' : 'false'; ?>, vrPublished=false, vrApprovalHandled=false, vrPageStarted=Math.floor(Date.now()/1000), vrControlStarted=Math.floor(Date.now()/1000), vrLastControlId=0;
+
+function post(action,data,cb){
+ if(vrGlobalStopped || window.__voiceRoomsGeneration!==vrGlobalGeneration)return;
+ data=data||{}; data.vr_action=action; data.token=(typeof utk!=='undefined'?utk:''); data.cp=(typeof curPage!=='undefined'?curPage:'chat');
+ $.ajax({url:'addons/voice_rooms/system/action.php',type:'POST',data:data,dataType:'json',cache:false,success:cb,error:function(x){console.log('voice_rooms ajax',x.responseText);}});
+}
+
+async function vrStopLocalMic(){
+ if(vrStoppingMic)return;
+ vrStoppingMic=true;
+ var track=vrLocalTrack, client=vrClient;
+ try{
+   if(track){ try{track.setEnabled(false);}catch(e){} }
+   if(client && vrJoined && track && vrPublished){
+      try{ client.unpublish([track]).catch(function(e){console.log('voice rooms unpublish',e);}); }catch(e1){}
+   }
+   if(client && vrJoined){
+      try{ client.leave().catch(function(e){console.log('voice rooms leave',e);}); }catch(e2){}
+   }
+ }finally{
+   if(track){ try{track.stop();}catch(e){} try{track.close();}catch(e){} }
+   try{
+     vrRuntime.tracks=(vrRuntime.tracks||[]).filter(function(t){return t!==track;});
+     vrRuntime.clients=(vrRuntime.clients||[]).filter(function(c){return c!==client;});
+   }catch(e){}
+   vrLocalTrack=null; vrLocalMuted=false; vrPublished=false; vrApprovalHandled=false;
+   vrJoined=false; vrClient=null; vrRemoteTracks={}; vrUidMap={}; vrStoppingMic=false;
+ }
+}
+
+function vrHardStopAllLocalAudio(){
+  try{ vrRuntimeStopAll(); }catch(e){}
+  vrLocalTrack=null; vrPublished=false; vrJoined=false; vrClient=null;
+  vrLocalMuted=false; vrApprovalHandled=false; vrRemoteTracks={}; vrUidMap={};
+  vrStoppingMic=false;
+}
+
+function vrForceLeaveMic(){
+ vrVoluntaryLeave=true;
+ vrMySlot=0;
+ vrHardStopAllLocalAudio();
+}
+
+window.__voiceRoomsInstance={
+ generation:vrGlobalGeneration,
+ stop:function(){
+   if(vrCleanupDone)return;
+   vrGlobalStopped=true;
+   try{if(vrConnectTimer)clearTimeout(vrConnectTimer);}catch(e){}
+   try{if(vrHeartbeatTimer)clearInterval(vrHeartbeatTimer);}catch(e){}
+   try{if(vrStateTimer)clearInterval(vrStateTimer);}catch(e){}
+   try{if(vrControlTimer)clearInterval(vrControlTimer);}catch(e){}
+   try{vrHardStopAllLocalAudio();}catch(e){}
+ }
+};
+window.__voiceRoomsGlobalStop=window.__voiceRoomsInstance.stop;
+
+function render(state){
+ if(!state)return; var oldMySlot=vrMySlot; vrMySlot=0; vrUidMap={};
+ state.forEach(function(s){
+  var b=$('#voice_rooms_container .vr_mic_slot[data-slot="'+s.slot+'"]'); if(!b.length)return;
+  b.removeClass('vr_occupied vr_mic_active vr_mic_muted vr_is_speaking'); 
+  b.find('.vr_mic_name').text(''); 
+  b.find('.vr_mic_avatar').hide().attr('src', '');
+  b.attr('title','المايك '+s.slot);
+  
+  if(s.user_id){
+   vrUidMap[s.user_id] = s.slot; 
+   b.addClass('vr_occupied'); 
+   b.find('.vr_mic_name').text(s.user_name||'عضو');
+   
+   // سحب الصورة وتحديدها
+   var avatarSrc = s.user_avatar;
+   if(s.mine) {
+       // سحب صورة العضو نفسه من الكلاسات المطلوبة
+       avatarSrc = $('.avav.acav').attr('src') || avatarSrc;
+   } 
+   
+   if(avatarSrc) {
+       b.find('.vr_mic_avatar').attr('src', avatarSrc).show();
+   }
+
+   if(s.muted){b.addClass('vr_mic_muted');b.find('i').attr('class','fa fa-microphone-slash');}
+   else{b.addClass('vr_mic_active');b.find('i').attr('class','fa fa-microphone');}
+   if(s.mine){vrMySlot=s.slot;vrLocalMuted=(parseInt(s.muted,10)===1);}
+  }
+ });
+ if(oldMySlot>0 && vrMySlot===0){
+   vrMissingSlotChecks++;
+   if(vrMissingSlotChecks>=2){ vrMissingSlotChecks=0; vrStopLocalMic(); }
+ } else if(vrMySlot>0){
+   vrMissingSlotChecks=0;
+ }
+}
+
+function loadAgora(cb){
+ if(typeof AgoraRTC!=='undefined'){cb();return;}
+ var sc=document.createElement('script'); sc.src='js/agora/agora.js'+(typeof bbfv!=='undefined'?bbfv:''); sc.onload=cb; sc.onerror=function(){console.error('Agora SDK failed to load');}; document.head.appendChild(sc);
+}
+
+function connect(cb){
+ if(vrJoined){if(cb)cb(true);return;}
+ if(vrStarting){var t=setInterval(function(){if(!vrStarting){clearInterval(t);if(cb)cb(vrJoined);}},50);return;}
+ vrStarting=true;
+ post('join_channel',{},function(res){
+  if(!res||res.code!==1){vrStarting=false;if(cb)cb(false);return;}
+  loadAgora(async function(){
+   try{
+    vrClient=AgoraRTC.createClient({mode:'rtc',codec:'vp8'});
+    try{ if(vrRuntime.clients.indexOf(vrClient)<0) vrRuntime.clients.push(vrClient); }catch(e){}
+    vrClient.on('user-published',async function(user,mediaType){try{await vrClient.subscribe(user,mediaType);if(mediaType==='audio'){vrRemoteTracks[user.uid]=user.audioTrack;if(!vrSpeakerMuted){var pr=user.audioTrack.play();if(pr&&pr.catch)pr.catch(function(){console.log('Audio blocked');});}}}catch(e){console.log('remote subscribe',e);}});
+    vrClient.on('user-unpublished',function(user){delete vrRemoteTracks[user.uid];});
+    vrClient.on('user-left',function(user){delete vrRemoteTracks[user.uid];});
+    await vrClient.join(res.data.appid,res.data.channel,res.data.token,parseInt(res.data.uid,10));
+    vrJoined=true; render(res.data.state||[]);
+    try{
+      var existing=vrClient.remoteUsers||[];
+      for(var ri=0;ri<existing.length;ri++){
+        (async function(u){try{if(u.hasAudio){await vrClient.subscribe(u,'audio');if(u.audioTrack){vrRemoteTracks[u.uid]=u.audioTrack;if(!vrSpeakerMuted){var pp=u.audioTrack.play();if(pp&&pp.catch)pp.catch(function(){});}}}}catch(e){}})(existing[ri]);
+      }
+    }catch(e){}
+
+    vrClient.enableAudioVolumeIndicator();
+    vrClient.on("volume-indicator", function(volumes){
+        $('.vr_mic_slot').removeClass('vr_is_speaking'); 
+        volumes.forEach(function(vol){
+            if(vol.level > 5){ 
+                var slot = vrUidMap[vol.uid];
+                if(slot){
+                    var mic = $('.vr_mic_slot[data-slot="'+slot+'"]');
+                    if(!mic.hasClass('vr_mic_muted')){ 
+                        mic.addClass('vr_is_speaking');
+                    }
+                }
+            }
+        });
+    });
+
+   }catch(e){console.error('voice rooms Agora join',e);vrJoined=false;}
+   finally{vrStarting=false;if(cb)cb(vrJoined);}
+  });
+ });
+}
+
+function showVRNotice(text,ok){
+ var id='vr_notice_box'; $('#'+id).remove();
+ $('body').append('<div id="'+id+'" style="position:fixed;top:65px;right:20px;z-index:100001;background:'+(ok?'#19a83b':'#d32f2f')+';color:#fff;padding:10px 16px;border-radius:8px;font-weight:bold;direction:rtl;box-shadow:0 5px 18px rgba(0,0,0,.3);">'+text+'</div>');
+ setTimeout(function(){$('#'+id).fadeOut(250,function(){$(this).remove();});},3200);
+}
+
+function vrRenderRequestPanel(list,loading){
+ var old=$('#vr_request_panel'); if(old.length)old.remove();
+ var h='<div id="vr_request_panel" style="position:fixed;top:62px;right:18px;width:355px;max-width:calc(100vw - 36px);max-height:72vh;overflow:auto;background:#fff;color:#222;z-index:2147483000;border-radius:12px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);direction:rtl;pointer-events:auto;">';
+ h+='<div style="display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:bold;margin-bottom:8px;"><span>🎙️ طلبات المايك <span style="background:#e53935;color:#fff;border-radius:12px;padding:2px 7px;font-size:12px;">'+(loading?'...':list.length)+'</span></span><button type="button" id="vr_req_close_top" style="border:0;background:#eee;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:18px;line-height:1;">×</button></div>';
+ if(loading) h+='<div style="text-align:center;color:#777;padding:24px 8px;">جارٍ تحميل طلبات المايك...</div>';
+ else if(!list.length) h+='<div style="text-align:center;color:#777;padding:24px 8px;">لا توجد طلبات مايك حالياً</div>';
+ else list.forEach(function(r){
+   h+='<div class="vr_req" data-id="'+r.request_id+'" style="display:flex;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:9px 0;">';
+   h+='<img src="'+(r.user_avatar||'')+'" style="width:42px;height:42px;border-radius:50%;object-fit:cover;">';
+   h+='<div style="flex:1;min-width:0;"><b>'+String(r.user_name||'عضو').replace(/[<>]/g,'')+'</b><div style="font-size:12px;color:#777;">يطلب المايك رقم '+r.slot+'</div></div>';
+   h+='<button type="button" class="vr_req_allow" style="background:#19a83b;color:#fff;border:0;border-radius:6px;padding:7px 9px;cursor:pointer;">سماح</button>';
+   h+='<button type="button" class="vr_req_deny" style="background:#d32f2f;color:#fff;border:0;border-radius:6px;padding:7px 9px;cursor:pointer;">رفض</button></div>';
+ });
+ h+='<div style="text-align:center;padding-top:8px;"><button type="button" id="vr_req_close" class="theme_btn" style="padding:6px 18px;">إغلاق</button></div></div>';
+ $('body').append(h);
+ var panel=$('#vr_request_panel');
+ panel.on('click',function(e){e.stopPropagation();});
+ panel.on('click','#vr_req_close,#vr_req_close_top',function(e){e.preventDefault();e.stopPropagation();panel.remove();});
+ panel.on('click','.vr_req_allow',function(e){
+   e.preventDefault();e.stopPropagation();var btn=$(this),id=parseInt(btn.closest('.vr_req').attr('data-id'),10);if(!id)return;btn.prop('disabled',true);
+   post('approve_request',{request_id:id},function(r){if(r&&r.code===1){showVRNotice('تم السماح للعضو بالصعود إلى المايك',true);render(r.data.state||[]);vrUpdateRequestBadge();showVRRequests();}else{btn.prop('disabled',false);showVRNotice('تعذر السماح بالطلب',false);vrUpdateRequestBadge();}});
+ });
+ panel.on('click','.vr_req_deny',function(e){
+   e.preventDefault();e.stopPropagation();var btn=$(this),id=parseInt(btn.closest('.vr_req').attr('data-id'),10);if(!id)return;btn.prop('disabled',true);
+   post('reject_request',{request_id:id},function(r){if(r&&r.code===1){showVRNotice('تم رفض طلب المايك',true);vrUpdateRequestBadge();showVRRequests();}else{btn.prop('disabled',false);showVRNotice('تعذر رفض الطلب',false);vrUpdateRequestBadge();}});
+ });
+}
+
+function showVRRequests(){
+ vrRenderRequestPanel([],true);
+ post('pending_requests',{},function(res){
+   var list=(res&&res.code===1&&Array.isArray(res.data))?res.data:[];
+   vrRenderRequestPanel(list,false);
+   $('#vr_requests_badge').text(list.length).show();
+ });
+}
+
+function sendMicRequest(slot){
+ vrVoluntaryLeave=false;
+ // إرسال صورة العضو مع الطلب
+ var myAvatar = $('.avav.acav').attr('src') || '';
+ post('request_mic',{slot:slot, user_avatar: myAvatar},function(r){
+  if(!r)return;
+  if(r.code===1){vrVoluntaryLeave=false;showVRNotice('تم إرسال طلبك إلى الإدارة للموافقة على المايك رقم '+slot,true);try{if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){st.getTracks().forEach(function(t){t.stop();});}).catch(function(){});}}catch(e){}}
+  else if(r.code===2)showVRNotice('لديك طلب قيد الانتظار للمايك رقم '+((r.data&&r.data.slot)||slot),true);
+  else if(r.message==='occupied')showVRNotice('المايك مشغول حالياً',false);
+  else if(r.message==='already_on_mic')showVRNotice('أنت على المايك بالفعل',false);
+  else if(r.message==='request_save_failed')showVRNotice('تعذر حفظ طلب المايك، لم يتم إرسال الطلب',false);
+   else showVRNotice('تعذر إرسال الطلب',false);
+ });
+}
+
+async function autoApprovedMic(slot){
+ if(vrVoluntaryLeave || vrApprovalHandled || vrPublished)return;
+ if(!vrMySlot)return;
+
+ vrApprovalHandled=true;
+ connect(async function(ok){
+  if(!ok){vrApprovalHandled=false;return;}
+  try{
+   if(!vrLocalTrack){ vrLocalTrack=await AgoraRTC.createMicrophoneAudioTrack(); try{ if(vrRuntime.tracks.indexOf(vrLocalTrack)<0) vrRuntime.tracks.push(vrLocalTrack); }catch(e){} }
+   if(!vrPublished){await vrClient.publish([vrLocalTrack]);vrPublished=true;}
+   post('state',{},function(res){if(res&&res.code===1)render(res.data||[]);});
+   showVRNotice('تم السماح لك بالصعود إلى المايك رقم '+slot,true);
+  }catch(e){
+   vrApprovalHandled=false;
+   console.error('approved mic publish',e);
+   showVRNotice('تم السماح لك، لكن لم يتم تشغيل الميكروفون. اضغط على المايك لتشغيله.',true);
+  }
+ });
+}
+
+async function vrEnsureAdminPublisher(){
+  if(!vrClient || !vrJoined) throw new Error('voice client not joined');
+  if(vrLocalTrack){
+    try{ if(vrLocalTrack.isClosed){ vrLocalTrack=null; } }catch(e){}
+  }
+  if(!vrLocalTrack){
+    vrLocalTrack=await AgoraRTC.createMicrophoneAudioTrack();
+    try{ if(vrRuntime.tracks.indexOf(vrLocalTrack)<0) vrRuntime.tracks.push(vrLocalTrack); }catch(e){}
+  }
+  try{ await vrLocalTrack.setEnabled(true); }catch(e){}
+  if(!vrPublished){
+    await vrClient.publish(vrLocalTrack);
+    vrPublished=true;
+  }
+}
+
+async function takeSlot(slot){
+ vrVoluntaryLeave=false;
+ if(!vrIsAdmin){ sendMicRequest(slot); return; }
+ connect(async function(ok){
+  if(!ok){alert('تعذر الاتصال بالصوت. تأكد من Agora App ID وApp Certificate في إعدادات الإضافة.');return;}
+  
+  // إرسال صورة العضو المباشرة مع الصعود
+  var myAvatar = $('.avav.acav').attr('src') || '';
+  post('join_slot',{slot:slot, user_avatar: myAvatar},async function(res){
+   if(!res)return;
+   if(res.code===2){render(res.data&&res.data.state||[]);alert('المايك مشغول حالياً');return;}
+   if(res.code!==1){if(res.message==='not_allowed')alert('لا يمكن للعضو الصعود مباشرة. يجب إرسال طلب والحصول على موافقة الإدارة.');else if(res.message==='occupied')alert('المايك مشغول حالياً');else alert('تعذر صعود المايك: '+(res.message||''));return;}
+   render(res.data.state||[]);
+   try{
+    await vrEnsureAdminPublisher();
+    post('state',{},function(r){if(r&&r.code===1)render(r.data||[]);});
+   }catch(e){
+    console.error('voice rooms admin/super microphone publish',e);
+    vrPublished=false;
+    try{if(vrLocalTrack){vrLocalTrack.setEnabled(false);vrLocalTrack.stop();vrLocalTrack.close();}}catch(x){}
+    vrLocalTrack=null;
+    post('leave',{},function(r){render(r.data||[]);});
+    alert('لم يتم تشغيل ميكروفون الإدارة. تأكد من السماح للمتصفح باستخدام الميكروفون.');
+   }
+  });
+ });
+}
+
+async function toggleMute(){
+ if(!vrLocalTrack||!vrMySlot)return;
+ var next=!vrLocalMuted;
+ post('mute_state',{muted:next?1:0},async function(res){
+   if(!res)return;
+   if(res.code===2 && res.message==='admin_muted'){
+      vrLocalMuted=true;
+      try{ await vrLocalTrack.setEnabled(false); }catch(e){}
+      render(res.data||[]);
+      showVRNotice('المايك مكتوم من الإدارة ولا يمكن فتحه إلا بواسطة الإدارة',false);
+      return;
+   }
+   if(res.code!==1){ showVRNotice('تعذر تغيير حالة المايك',false); return; }
+   try{
+      await vrLocalTrack.setEnabled(!next);
+      vrLocalMuted=next;
+      render(res.data||[]);
+   }catch(e){console.error('voice rooms mute',e);}
+ });
+}
+
+function vrOwnMicMenu(){
+ if(!vrMySlot)return;
+ var choice=window.prompt('اختر الإجراء على المايك الخاص بك\n1 = كتم / فتح المايك\n2 = النزول من المايك\nإلغاء = بدون إجراء',vrLocalMuted?'1':'1');
+ if(choice==='1') toggleMute();
+ else if(choice==='2'){
+   var slot=vrMySlot;
+   vrVoluntaryLeave=true;
+   post('leave',{},function(r){
+     vrMySlot=0;
+     vrHardStopAllLocalAudio();
+     if(r&&r.code===1)render(r.data||[]);
+     showVRNotice('تم النزول من المايك رقم '+slot,true);
+   });
+ }
+}
+
+function placeVR(){
+ var box=$('#voice_rooms_container'), center=$('#chat_center'); if(!box.length||!center.length)return;
+ if(box.parent()[0]!==center[0])center.prepend(box);
+ box.css({'position':'absolute','top':'8px','left':'0','right':'0','width':'100%'}).show();
+}
+
+function restoreInput(){
+ var input=$('#container_input'), disabled=$('#main_disabled');
+ if(input.length&&input.hasClass('hidden')&&(!disabled.length||disabled.hasClass('hidden'))){input.removeClass('hidden');$('#main_load').addClass('hidden');if(typeof adjustHeight==='function')adjustHeight();}
+}
+placeVR(); setTimeout(function(){placeVR();restoreInput();},250); setTimeout(function(){placeVR();restoreInput();},900);
+$(window).on('resize',function(){placeVR();if(typeof adjustHeight==='function')adjustHeight();});
+$(document).off('click.vr','#vr_toggle').on('click.vr','#vr_toggle',function(e){e.preventDefault();e.stopPropagation();var b=$('#voice_rooms_container'),i=$(this).find('i');b.toggleClass('vr_collapsed');if(b.hasClass('vr_collapsed'))i.removeClass('fa-chevron-up').addClass('fa-chevron-down');else i.removeClass('fa-chevron-down').addClass('fa-chevron-up');});
+$(document).off('click.vrMic','#voice_rooms_container .vr_mic_slot').on('click.vrMic','#voice_rooms_container .vr_mic_slot',function(e){
+ e.preventDefault();e.stopPropagation();var slot=parseInt($(this).attr('data-slot'),10);
+ post('state',{},function(res){if(!res||res.code!==1)return;var state=res.data||[],s=state.find(function(x){return parseInt(x.slot,10)===slot;});render(state);
+  if(s&&s.user_id){
+      if(s.mine){vrOwnMicMenu();}
+      else if(vrIsAdmin){
+          var who=(s.user_name||'العضو');
+          var choice=window.prompt('اختر الإجراء على '+who+'\n1 = كتم المايك\n2 = طرد من المايك\nإلغاء = بدون إجراء','1');
+          if(choice==='1'){
+             post('mute_slot',{slot:slot},function(r){if(r&&r.code===1)render(r.data||[]);else alert('تعذر كتم المايك');});
+          } else if(choice==='2'){
+             post('kick_slot',{slot:slot},function(r){if(r&&r.code===1)render(r.data||[]);else alert('تعذر طرد العضو من المايك');});
+          }
+      }
+      else alert('هذا المايك مشغول حالياً');
+  }
+  else {
+      if(vrIsAdmin) takeSlot(slot);
+      else sendMicRequest(slot);
+  }
+ });
+});
+
+$(document).off('click.vrSpeaker','#vr_speaker').on('click.vrSpeaker','#vr_speaker',function(e){e.preventDefault();e.stopPropagation();vrSpeakerMuted=!vrSpeakerMuted;Object.keys(vrRemoteTracks).forEach(function(k){try{vrRemoteTracks[k].setVolume(vrSpeakerMuted?0:100);if(!vrSpeakerMuted)vrRemoteTracks[k].play();}catch(e){}});$(this).toggleClass('vr_muted',vrSpeakerMuted).find('i').toggleClass('fa-volume-up',!vrSpeakerMuted).toggleClass('fa-volume-off',vrSpeakerMuted);});
+post('leave',{},function(){ vrForceLeaveMic(); post('state',{},function(res){if(res&&res.code===1)render(res.data||[]);}); });
+if(vrIsAdmin){ $('#vr_requests_btn').css({'display':'flex','pointer-events':'auto'}); }
+
+window.voiceRoomsCleanup=function(){
+ if(vrCleanupDone)return;
+ vrCleanupDone=true; vrGlobalStopped=true;
+ if(window.__voiceRoomsInstance && window.__voiceRoomsInstance.generation===vrGlobalGeneration){
+   try{delete window.__voiceRoomsInstance;}catch(e){}
+ }
+ try{ if(vrConnectTimer)clearTimeout(vrConnectTimer); }catch(e){}
+ try{ if(vrHeartbeatTimer)clearInterval(vrHeartbeatTimer); }catch(e){}
+ try{ if(vrStateTimer)clearInterval(vrStateTimer); }catch(e){}
+ try{ if(vrControlTimer)clearInterval(vrControlTimer); }catch(e){}
+ try{ $(document).off('.vrMic').off('.vr').off('.vrSpeaker').off('.vrRequests').off('.vrNotify').off('.vrAudioResume'); }catch(e){}
+ try{ $(window).off('.vrAudioResume').off('beforeunload'); }catch(e){}
+ try{ vrMySlot=0; vrHardStopAllLocalAudio(); }catch(e){}
+};
+
+function vrUpdateRequestBadge(){
+ if(!vrIsAdmin)return;
+ post('pending_count',{},function(res){
+  if(!res||res.code!==1)return;
+  var n=(res.data&&typeof res.data.count!=='undefined')?parseInt(res.data.count,10):0;
+  if(isNaN(n)||n<0)n=0;
+  $('#vr_requests_badge').text(n).show();
+ });
+}
+
+var vrReqLastOpen=0, vrLastDecisionId=0;
+function vrOpenRequestsNow(e){
+ var now=Date.now();if(now-vrReqLastOpen<350)return;vrReqLastOpen=now;
+ if(e){e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();}
+ showVRRequests();
+}
+
+var vrReqBtn=document.getElementById('vr_requests_btn');
+if(vrReqBtn){
+ vrReqBtn.style.pointerEvents='auto';
+ vrReqBtn.addEventListener('pointerdown',vrOpenRequestsNow,true);
+ vrReqBtn.addEventListener('click',vrOpenRequestsNow,true);
+}
+
+$(document).off('click.vrRequests','#vr_requests_btn').on('click.vrRequests','#vr_requests_btn',function(e){vrOpenRequestsNow(e);return false;});
+window.voiceRoomsOpenRequests=function(){showVRRequests();};
+vrUpdateRequestBadge();
+vrConnectTimer=setTimeout(function(){if(!vrCleanupDone)connect(function(){});},700);
+vrHeartbeatTimer=setInterval(function(){post('heartbeat',{},function(res){if(res&&res.code===1)render(res.data||[]);});},8000);
+vrStateTimer=setInterval(function(){if(vrGlobalStopped || window.__voiceRoomsGeneration!==vrGlobalGeneration)return;post('state',{},function(res){if(res&&res.code===1)render(res.data||[]);});},1000);
+vrControlTimer=setInterval(function(){
+  if(vrGlobalStopped || window.__voiceRoomsGeneration!==vrGlobalGeneration)return;
+  if(vrIsAdmin){ vrUpdateRequestBadge(); }
+  else {
+    post('mic_control',{since:vrControlStarted},function(res){
+      if(res&&res.code===1){
+        var cid=parseInt(res.data&&res.data.control_id||0,10), act=res.data&&res.data.action;
+        if(cid && cid!==vrLastControlId){ vrLastControlId=cid; if(act==='kick_mic' || act==='kick_room'){ vrVoluntaryLeave=true; vrMySlot=0; vrHardStopAllLocalAudio(); showVRNotice(act==='kick_room'?'تم طردك من الغرفة':'تم طردك من المايك',false); } else if(act==='mute_mic'){ vrLocalMuted=true; if(vrLocalTrack){ try{vrLocalTrack.setEnabled(false);}catch(e){} } post('mute_state',{muted:1},function(){}); showVRNotice('تم كتم المايك من الإدارة',false); } else if(act==='unmute_mic'){ vrLocalMuted=false; if(vrLocalTrack){ try{vrLocalTrack.setEnabled(true);}catch(e){} } post('mute_state',{muted:0},function(){}); showVRNotice('تم فتح المايك من الإدارة',true); } }
+      }
+    });
+    post('request_status',{since:vrPageStarted},function(res){
+      if(res&&res.code===1){ autoApprovedMic(parseInt(res.data.slot,10)); }
+      else if(res&&res.code===2){
+        var did=parseInt(res.data&&res.data.request_id||0,10);
+        if(did && did!==vrLastDecisionId){ vrLastDecisionId=did; showVRNotice('تم رفض طلب الصعود إلى المايك رقم '+((res.data&&res.data.slot)||''),false); }
+      }
+    });
+  }
+},1500);
+
+$(document).on('click.vrAudioResume touchstart.vrAudioResume',function(){Object.keys(vrRemoteTracks).forEach(function(k){try{if(!vrSpeakerMuted&&vrRemoteTracks[k])vrRemoteTracks[k].play();}catch(e){}});});
+$(window).on('beforeunload',function(){try{vrHardStopAllLocalAudio(); navigator.sendBeacon('addons/voice_rooms/system/action.php',new URLSearchParams({vr_action:'leave',token:(typeof utk!=='undefined'?utk:''),cp:(typeof curPage!=='undefined'?curPage:'chat')}));}catch(e){}});
+
+$(document).off('click.vrNotify','.notify_item.vr_mic_request').on('click.vrNotify','.notify_item.vr_mic_request',function(e){
+  e.preventDefault(); e.stopPropagation();
+  var rid=parseInt($(this).attr('data')||$(this).attr('data-id')||'0',10);
+  if(!rid){ return false; }
+  if(typeof vrIsAdmin==='undefined' || !vrIsAdmin){
+    post('pending_requests',{},function(res){
+      if(res&&res.code===1){ vrIsAdmin=true; showVRRequests(); }
+    });
+  } else {
+    showVRRequests();
+  }
+  return false;
+});
+});
+</script>
+
+
+<?php } } ?>

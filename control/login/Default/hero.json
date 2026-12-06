@@ -1,0 +1,26 @@
+[
+    {
+        "user_id": 152,
+        "name": "Amrr",
+        "image": "https://el-fara3na.cc.cd/avatar/avatar_user152_1790693564.jpg",
+        "rank": "مؤسس شات الفراعنة",
+        "description": "عمرو سكوبار يعني نبمبر ون يعني الكل في الكل",
+        "enabled": true
+    },
+    {
+        "user_id": 1,
+        "name": "admin",
+        "image": "https://el-fara3na.cc.cd/avatar/avatar_user1_1790621699.jpg",
+        "rank": "ديفيلوبر غلبان",
+        "description": "انا المكسور",
+        "enabled": true
+    },
+    {
+        "user_id": 155,
+        "name": "Ø´Ø§Ø¯ÙŠ",
+        "image": "https://el-fara3na.cc.cd/vipaddons/avatar_gif/avgif_155_1790698133.jpg",
+        "rank": "الفرعون",
+        "description": "العضو المميز اللي مفيش منوا اثنين",
+        "enabled": true
+    }
+]

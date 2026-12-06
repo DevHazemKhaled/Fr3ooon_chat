@@ -1,0 +1,185 @@
+/*
+Sound Effects v.1.0
+Custom plugin by JOOJ
+for Cody chat 3+
+*/
+
+.se_menu_container{
+	border-left: 1px solid;
+	text-align: center;
+	vertical-align: middle;
+	display: table-cell;
+	padding-left: 6px;
+}
+
+.sound_effects_menu_text {
+    vertical-align: middle;
+    padding: 0 5px;
+    text-align: right;
+    font-size: 11px;
+}
+
+.sound_effects_menu {
+    text-align: center;
+    vertical-align: middle;
+    display: inline-block;
+    margin-top: 3px;
+    display: flex;
+    align-items : center;
+    justify-content: center;
+}
+
+.se_switch_wrap {
+    display: block;
+    width: 24px;
+    margin: 0 auto;
+}
+
+
+.se_bball {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: block;
+}
+
+.se_bswitch {
+    display: table;
+    width: 24px;
+    padding: 2px;
+    border-radius: 100px;
+}
+
+.se_switch_item_switch {
+    cursor: pointer;
+    display: inline-block;
+    margin-left: 5px;
+}
+
+.se_onball {
+    background: #fff;
+    margin-left: 10px;
+}
+
+.se_chat_box{
+	border-radius: 3px;
+	background: #0f556b;
+	vertical-align: middle;
+	padding: 6px 10px;
+	margin-top: 5px;
+	cursor: pointer;
+	display: flex;
+	align-items : center;
+	justify-content: center;
+	padding-right: 10px;
+}
+
+.se_chat_box i{
+	color: #fab490;
+	font-size: 31px;
+}
+
+.se_chat_box_main{
+	display:inline-block;
+}
+
+.se_text {
+	text-align:center;
+	display: inline-block;
+	color: #e6e6e6;
+	font-weight: bold;
+	margin-left: 8px;
+}
+
+.se_text img{
+	height:16px;
+	vertical-align: middle;
+	margin-left: 5px;
+}
+
+.se_text2 {
+    text-align:center;
+    color: #000000;
+    background: #68a2b8;
+    border-radius: 5px;
+    margin-left: 8px;
+    margin-top: 5px;
+}
+
+
+.sound_container{
+	vertical-align: middle;
+	text-align: center;
+}
+
+.se_box{
+	border: 1px solid #012832;
+	background: #fafafa;
+	width: 111px;
+	margin: 3px;
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	border-radius: 10px;
+	box-shadow: 1px 1px 1px white;
+}
+
+.se_box_actions{
+	width: 100%;
+	display: inline-block;
+	padding: 6px;
+	vertical-align: middle;
+	text-align: center;
+}
+
+.se_box_text{
+	height: 25px;
+	border: 1px solid #012832;
+	background: #012832;
+	color: #fff;
+	font-size: 10px;
+	width: 100%;
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+	border-bottom-left-radius: 8px;
+	border-bottom-right-radius: 8px;
+	text-overflow: ellipsis;
+	display: flex;
+	align-items : center;
+	justify-content: center;
+}
+
+
+.se_button_container{
+	display: inline-block;
+	vertical-align: middle;
+	text-align: center;
+}
+
+
+.se_button{
+	width: 40px;
+	height: 40px;
+	display: inline-block;
+	background: #012832;
+	color: #fff;
+	vertical-align: middle;
+	border-radius: 50%;
+	text-align: center;
+	font-size: 15px;
+	margin: 2px;
+	padding-top: 12px;
+	cursor: pointer;
+}
+
+
+.se_button_text{
+	width: 40px;
+	display: inline-block;
+	color: #012832;
+	vertical-align: middle;
+	text-align: center;
+	font-size: 10px;
+	margin: 2px;
+}

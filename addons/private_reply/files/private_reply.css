@@ -1,0 +1,20 @@
+.prqbox { width:100%; margin-top:3px; }
+.pr { padding:6px; border-radius:5px; display:inline-block; max-width:100%; }
+.prwrap { display:table; table-layout:auto; }
+.prav { display:table-cell; width:24px; vertical-align:top; }
+.prav img { display:block; width:24px; height:24px; border-radius:50%; }
+.prcontent { display:table-cell; padding:0 5px; }
+.prname { font-size:11px; font-weight:bold; }
+.prmess { font-size:13px; }
+.prmess .chat_image { height:50px; max-width:100%; margin: 3px 0 0 0; }
+.prmess .emo_chat { margin-bottom:-3px; height:18px; }
+.prmess .chat_video_container { width: 140px; height:80px; margin-top:2px; }
+.prmess .chat_cvideo { width:35px; height:35px; }
+
+.target_private:hover, .hunter_private:hover { cursor:pointer }
+.prwraper { position:absolute; left: 0; right: 0; margin-left: auto; margin-right: auto; bottom:5px; display:block; width:190px; border-radius:100px; display:none; }
+.prcontrol { display:table; width:100%; height:46px; padding:5px; table-layout:fixed; }
+.pravatarwrap { display:table-cell; vertical-align:middle; width:36px; height:36px; }
+.pravatar { width:36px; height:36px; border-radius:50%; display:block; }
+.prusername_wrap { display:table-cell; vertical-align:middle; padding:0 5px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.prcancel { display:table-cell; vertical-align:middle; width:30px; font-size:20px; }

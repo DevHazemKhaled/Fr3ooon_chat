@@ -1,0 +1,47 @@
+#reply_container {
+    width: auto;
+    position: absolute;
+    bottom: 0px;
+    left: 35%;
+    z-index: 100;
+    padding: 3px;
+    border-radius: 5%;
+    display: none;
+    width: 25%;
+    right: 50%;
+}
+.reply_logs {
+ 
+}
+.sub_reply_logs {
+	cursor: pointer;
+	padding: 8px;
+	border-radius: 3%;
+	margin-top: 3px;
+	max-width: 420px;
+}
+.sub_reply_logs .chat_message{
+	word-wrap: anywhere;
+}
+
+@media screen and (max-width:400px){
+	#reply_container {
+    width: auto;
+    position: absolute;
+    bottom: 0px;
+    z-index: 100;
+    padding: 3px;
+	left: 0;
+    border-radius: 5%;
+    display: none;
+	width: 100%;
+    right: 100%;
+   } 
+   .sub_reply_logs {
+	cursor: pointer;
+	padding: 8px;
+	border-radius: 3%;
+	margin-top: 3px;
+	max-width: 100%;
+   }
+}

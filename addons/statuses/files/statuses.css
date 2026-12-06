@@ -1,0 +1,263 @@
+.status_by_avatar {
+    right: 0;
+    position: absolute;
+    bottom: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    padding: 1px;
+}
+
+.stat_list_name {
+    padding: 0 20px !important;
+}
+
+.pstatuses {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 4px;
+    border-radius: 5px;
+    margin-top: 10px !important;
+    width: auto;
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.pstatuses .pstatus-icon {
+    display: inline-flex !important;
+    justify-content: center;
+    align-items: center;
+}
+
+.pstatuses .user_item_icon {
+    width: 40px !important;
+}
+
+.pstatuses .list_rank {
+    height: 30px !important;
+}
+
+.edit_ico_button {
+    position: absolute !important;
+    z-index: 1;
+    right: -13px;
+    top: 14px;
+    cursor: pointer;
+}
+
+.remove-icon {
+    color: red;
+}
+
+.modal-rank-icon {
+    max-width: 200px;
+    max-height: 200px;
+}
+
+.adm-category {
+    text-align: right;
+}
+
+.username {
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user_item_data {
+    display: table-cell;
+    vertical-align: middle;
+}
+
+#chat_right_content {
+    transition: all 0.5s ease;
+}
+
+/*** COLORS ***/
+.dot {
+    height: 25px;
+    width: 25px;
+    border-radius: 50%;
+    display: inline-block;
+    cursor: pointer;
+    z-index: 2;
+    position: relative;
+}
+
+.dot-flex {
+    display: flex;
+}
+
+.colors_box {
+    display: none;
+    width: 310px;
+    padding: 5px;
+    box-shadow: 0 0 0 1px #ddd;
+    background: #f3f3f3;
+    position: fixed;
+    top: 180px;
+    z-index: 2;
+}
+
+.color_circle {
+    margin: 1px;
+    width: 28px;
+    height: 28px;
+    float: left;
+    display: inline-block;
+    box-shadow: 0 0 0 1px #ddd;
+    cursor: pointer;
+}
+
+/*** ! COLORS ***/
+
+
+/*** CHECKBOX ***/
+
+.boxes {
+    margin: auto;
+    padding: 10px;
+}
+
+/*Checkboxes styles*/
+input[type="checkbox"] {
+    display: none;
+}
+
+input[type="checkbox"] + label {
+    display: block;
+    position: relative;
+    padding-left: 28px;
+    margin-bottom: 20px;
+    font: 14px/20px 'Open Sans', Arial, sans-serif;
+    cursor: pointer;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+input[type="checkbox"] + label:last-child {
+    margin-bottom: 0;
+}
+
+input[type="checkbox"] + label:before {
+    content: '';
+    display: block;
+    width: 10px;
+    height: 10px;
+    border: 1px solid;
+    position: absolute;
+    left: 4px;
+    top: 5px;
+    border-radius: 50%;
+    opacity: .2;
+    -webkit-transition: all .12s, border-color .08s;
+    transition: all .12s, border-color .08s;
+}
+
+input[type="checkbox"]:checked + label:before {
+    width: 4px;
+    top: 2px;
+    left: 8px;
+    border-radius: 0;
+    opacity: 1;
+    border-top-color: transparent;
+    border-left-color: transparent;
+    -webkit-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+
+/*** / CHECKBOX ***/
+
+/** NESTED SORTABLE **/
+.placeholder {
+    padding: 5px !important;
+    margin-bottom: 3px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, .3) !important;
+}
+
+.mjs-nestedSortable-error {
+    background: #fbe3e4 !important;
+    border-color: transparent;
+    padding: 10px;
+}
+
+ol.sortable, ol.sortable ol {
+    list-style-type: none;
+    padding-left: 25px;
+}
+
+.sortable li div {
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    border-radius: 3px;
+    margin: 0;
+    position: relative;
+}
+
+.sub_list_name {
+    cursor: move;
+}
+
+li.mjs-nestedSortable-collapsed.mjs-nestedSortable-hovering div {
+    border-color: #999;
+}
+
+.disclose, .expandEditor {
+    cursor: pointer;
+    width: 20px;
+    display: none;
+}
+
+.sortable li.mjs-nestedSortable-collapsed > ol {
+    display: none;
+}
+
+.sortable li.mjs-nestedSortable-branch > div > .disclose {
+    display: inline-block;
+}
+
+.sortable span.ui-icon {
+    display: inline-block;
+    margin: 0;
+    padding: 0;
+}
+
+.notice {
+    color: #c33;
+}
+
+.sortable.mjs-nestedSortable-branch li {
+    background: rgba(255, 255, 255, 0.34);
+}
+
+.sortable.mjs-nestedSortable-branch li ol li {
+    background: #f6f6f6;
+}
+
+.sortable.mjs-nestedSortable-branch ol ol li {
+    background: #ddd;
+    border: 1px solid #ccc;
+}
+
+.sortable.mjs-nestedSortable-branch ol ol ol li {
+    background: #ccc;
+    border: 1px solid #ddd;
+}
+
+ol.span.pull-left.margin_icon {
+    pointer-events: none;
+}
+
+.sortable.mjs-nestedSortable-branch li ol {
+    margin-top: 5px;
+}
+
+.sortable.list-group-item {
+    margin-bottom: -2px !important;
+
+}
+
+/** /NESTED SORTABLE **/

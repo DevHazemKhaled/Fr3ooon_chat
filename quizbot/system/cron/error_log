@@ -1,0 +1,12 @@
+[05-Oct-2021 10:23:01 UTC] PHP Parse error:  syntax error, unexpected end of file in /home/syrialov/public_html/chat/system/function.php on line 2022
+[05-Oct-2021 20:58:01 UTC] PHP Parse error:  syntax error, unexpected end of file in /home/syrialov/public_html/chat/system/function.php on line 193
+[06-Oct-2021 16:39:01 UTC] PHP Parse error:  syntax error, unexpected ''<span style="transform: scale' (T_ENCAPSED_AND_WHITESPACE), expecting ';' in /home/syrialov/public_html/chat/system/function.php on line 2057
+[06-Oct-2021 16:50:01 UTC] PHP Parse error:  syntax error, unexpected end of file, expecting ';' in /home/syrialov/public_html/chat/system/function.php on line 1119
+[10-Oct-2021 19:34:01 UTC] PHP Parse error:  syntax error, unexpected ''room_mod.s' (T_ENCAPSED_AND_WHITESPACE), expecting ';' in /home/syrialov/public_html/chat/system/function.php on line 1413
+[10-Oct-2021 19:47:01 UTC] PHP Parse error:  syntax error, unexpected end of file in /home/syrialov/public_html/chat/system/function.php on line 1566
+[10-Oct-2021 19:57:01 UTC] PHP Parse error:  syntax error, unexpected end of file in /home/syrialov/public_html/chat/system/function.php on line 1115
+[10-Oct-2021 20:02:01 UTC] PHP Parse error:  syntax error, unexpected end of file in /home/syrialov/public_html/chat/system/function.php on line 724
+[10-Oct-2021 20:10:03 UTC] PHP Parse error:  syntax error, unexpected end of file, expecting variable (T_VARIABLE) or ${ (T_DOLLAR_OPEN_CURLY_BRACES) or {$ (T_CURLY_OPEN) in /home/syrialov/public_html/chat/system/function.php on line 356
+[10-Oct-2021 20:11:01 UTC] PHP Parse error:  syntax error, unexpected end of file, expecting '(' in /home/syrialov/public_html/chat/system/function.php on line 727
+[10-Oct-2021 20:22:01 UTC] PHP Parse error:  syntax error, unexpected end of file, expecting variable (T_VARIABLE) or ${ (T_DOLLAR_OPEN_CURLY_BRACES) or {$ (T_CURLY_OPEN) in /home/syrialov/public_html/chat/system/function_2.php on line 1236
+[09-Nov-2021 00:01:01 UTC] PHP Warning:  mysqli::query(): Couldn't fetch mysqli in /home/syrialov/public_html/chat/system/config_cron.php on line 19

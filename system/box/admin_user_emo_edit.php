@@ -1,0 +1,35 @@
+<?php
+require(__DIR__ . '/../config_session.php');
+if(!boomAllow(70)){ die(); }
+$target = escape($_POST['target'], true);
+$user = userDetails($target);
+start();
+?>
+<div class="modal_content">
+	<div id="form_emo">
+	    <input type="hidden" id="target_id_emo" value="<?php echo escape($_POST['target'], true); ?>">
+		<div class="preview_zone"><p class="label">معاينة الايموشن للإداري</p><p style="font-weight:bold; font-size:18px; text-align:center;"><?php echo $user['user_name']; ?> <img id="preview_emo" src="" style="width:25px; vertical-align:middle; display:none;"></p></div>
+		<div class="user_edit_color tpad15">
+			<div class="setting_element">
+				<p class="label">اختر الشكل بالنقر عليه</p>
+				<div style="max-height: 180px; overflow-y: auto; text-align: center; background: rgba(0,0,0,0.2); border-radius: 10px; padding: 10px;">
+				    <div class="btn_select_emo" data-url="" style="display:inline-block; width:50px; height:50px; line-height:50px; background:#333; color:#fff; border-radius:8px; cursor:pointer; margin:5px; border: 2px solid transparent;">إلغاء</div>
+					<?php
+					$dir = __DIR__ . '/../../vipaddons/user_emo/';
+					$url = 'vipaddons/user_emo/';
+					if(is_dir($dir)){ $files = array_diff(scandir($dir), array('.', '..')); foreach($files as $file){ $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION)); if(in_array($ext, ['jpg','jpeg','png','gif','webp','svg'])){ echo '<img src="'.$url.$file.'" class="btn_select_emo" data-url="'.$url.$file.'" style="width:50px; height:50px; object-fit:contain; cursor:pointer; margin:5px; border-radius:8px; border: 2px solid transparent;">'; } } }
+					?>
+				</div>
+				<input type="hidden" id="input_emo" value="">
+			</div>
+		</div>
+	</div>
+</div>
+<div class="modal_control">
+	<button id="save_btn_emo" class="reg_button theme_btn"><i class="fa fa-save"></i> حفظ التعديلات</button>
+</div>
+<script>
+$('.btn_select_emo').click(function(){ $('.btn_select_emo').css('border', '2px solid transparent'); $(this).css('border', '2px solid #1da1f2'); var selected_url = $(this).attr('data-url'); $('#input_emo').val(selected_url); if('emo' === 'color') { if(selected_url === '') { $('#preview_emo').attr('style', 'font-weight:bold; font-size:18px; text-align:center; padding:10px;'); } else { $('#preview_emo').css({'background-image': 'url(' + selected_url + ')', 'background-size': 'cover', 'background-position': 'center center', '-webkit-background-clip': 'text', 'background-clip': 'text', 'color': 'transparent', '-webkit-text-fill-color': 'transparent'}); } } else { $('#preview_emo').attr('src', selected_url).toggle(selected_url !== ''); } });
+$('#save_btn_emo').click(function(){ $(this).prop('disabled', true); var val = $('#input_emo').val(); var target = $('#target_id_emo').val(); var postData = { target: target, token: utk }; postData['user_emo_icon'] = val; $.post('addons/name-color/system/action_user.php', postData, function(response) { if(response.trim() == '1') { if (typeof callSaved === 'function') { callSaved(system.saved, 1); } else { hideModal(); } } else { alert('خطأ في الحفظ!'); $('#save_btn_emo').prop('disabled', false); } }); });
+</script>
+<?php echo boomOverModal(clean()); ?>
