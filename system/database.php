@@ -1,9 +1,9 @@
 <?php
 // base system prefix
-define('BOOM_PREFIX', 'el_fara3na_cc_cd_');
+define('BOOM_PREFIX', 'el_fara3na_pie_host_');
 
 // optional base domain
-define('BOOM_DOMAIN', 'https://el-fara3na.cc.cd/');
+define('BOOM_DOMAIN', 'https://el-fara3na.pie.host');
 
 // default redis configuration
 define('REDIS_IP', '127.0.0.1');
