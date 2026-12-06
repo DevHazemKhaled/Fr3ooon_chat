@@ -26,7 +26,7 @@ jobs:
         run: pip install -q gdown
 
       - name: Download ZIP from Google Drive
-        run: gdown --fuzzy "${{ inputs.drive_url }}" -O archive.zip
+        run: gdown "${{ inputs.drive_url }}" -O archive.zip
 
       - name: Extract ZIP archive
         run: |
