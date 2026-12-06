@@ -1,0 +1,63 @@
+========================================================
+DEDAR LICENSE AGREEMENT
+========================================================
+
+This software, source code, and all included files are
+copyright © Dedar.
+All rights reserved.
+
+--------------------------------------------------------
+1) LICENSE TYPE
+--------------------------------------------------------
+This product is licensed, not sold.
+By purchasing or using this product, you agree to the
+terms below.
+
+--------------------------------------------------------
+2) PERMITTED USE
+--------------------------------------------------------
+You are allowed to:
+- Install and use this product on your own website/server.
+- Modify the code for your personal or business use.
+- Use the product in a single project/domain per license
+  (unless you own a multi-license agreement).
+
+--------------------------------------------------------
+3) PROHIBITED USE
+--------------------------------------------------------
+You are NOT allowed to:
+- Resell, redistribute, or share this product or any part
+  of it (including modified versions).
+- Publish the code publicly (GitHub, forums, Telegram,
+  Discord, file-sharing websites, etc).
+- Claim the code as your own original work.
+- Remove or hide copyright/license notices.
+
+--------------------------------------------------------
+4) SUPPORT & UPDATES
+--------------------------------------------------------
+Support and updates are provided only if included with
+your purchase and may be limited to the seller’s policy.
+
+--------------------------------------------------------
+5) LIABILITY DISCLAIMER
+--------------------------------------------------------
+This product is provided "AS IS" without warranty of any
+kind. Dedar is not responsible for any damages, data loss,
+or financial loss caused by the use of this product.
+
+--------------------------------------------------------
+6) TERMINATION
+--------------------------------------------------------
+If you violate this license, your right to use this product
+is immediately terminated.
+
+--------------------------------------------------------
+7) CONTACT
+--------------------------------------------------------
+For licensing, permissions, or support:
+dedar.online
+
+========================================================
+© Dedar. All rights reserved.
+========================================================
