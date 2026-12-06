@@ -1,0 +1,13 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Lemonada:wght@300&display=swap');@-webkit-keyframes rotate-scale-up-diag-1{0%{-webkit-transform:scale(1) rotate3d(1,1,0,0deg);transform:scale(1) rotate3d(1,1,0,0deg)}50%{-webkit-transform:scale(2) rotate3d(1,1,0,-180deg);transform:scale(2) rotate3d(1,1,0,-180deg)}100%{-webkit-transform:scale(1) rotate3d(1,1,0,-360deg);transform:scale(1) rotate3d(1,1,0,-360deg)}}
+@keyframes rotate-scale-up-diag-1{0%{-webkit-transform:scale(1) rotate3d(1,1,0,0deg);transform:scale(1) rotate3d(1,1,0,0deg)}50%{-webkit-transform:scale(2) rotate3d(1,1,0,-180deg);transform:scale(2) rotate3d(1,1,0,-180deg)}100%{-webkit-transform:scale(1) rotate3d(1,1,0,-360deg);transform:scale(1) rotate3d(1,1,0,-360deg)}}
+#set_text_vip:focus{box-shadow:inset 0 0 4px 2px #5987c9}
+.vipMsg{animation:rotate-scale-up-diag-1 4s linear alternate both;border:1px dashed white;border-radius:25px;}
+.stylePro{border-radius:25px;border:1px dashed white;box-shadow:0 0 7px #097eaa;padding:3px;color:white;}
+.vip_msg_blue{background:radial-gradient( circle farthest-corner at 48.7% 44.3%,rgb(39 78 143) 0%,rgb(38 76 140) 22.9%,rgb(67 102 160) 76.7%,rgb(87 120 175) 100.2% )!important}
+.vip_msg_red{background:radial-gradient( circle farthest-corner at 48.7% 44.3%,rgb(235 169 190) 0%,rgb(197 20 55) 22.9%,rgb(207 57 98) 76.7%,rgb(169 54 67) 100.2% )!important}
+.vip_msg_green{background:radial-gradient( circle farthest-corner at 48.7% 44.3%,rgb(39 143 57) 0%,rgb(19 145 15) 22.9%,rgb(34 151 13) 76.7%,rgb(26 90 3) 100.2% )!important}
+.vip_msg_black{background:radial-gradient( circle farthest-corner at 48.7% 44.3%,rgb(69 74 70) 0%,rgb(92 100 92) 22.9%,rgb(73 76 72) 76.7%,rgb(44 48 42) 100.2% )!important}
+.style_msg_blue{background:-webkit-linear-gradient(360deg,hsla(214,92%,47%,1) 0%,hsla(231,85%,24%,1) 100%)}
+.style_msg_red{background:-webkit-linear-gradient(360deg,hsl(335deg 94% 58%) 0%,hsl(300deg 85% 24%) 100%)}
+.style_msg_green{background:-webkit-linear-gradient(360deg,hsl(86deg 78% 28%) 0%,hsl(145deg 87% 19%) 100%)}
+.style_msg_black{background:-webkit-linear-gradient(360deg,hsl(86deg 1% 30%) 0%,hsl(145deg 4% 48%) 100%)}
