@@ -1,6 +1,6 @@
 <?php
 // base system prefix
-define('BOOM_PREFIX', 'el_fara3na_pie_host_');
+define('BOOM_PREFIX', 'zoma_chat_');
 
 // optional base domain
 define('BOOM_DOMAIN', 'https://el-fara3na.pie.host');
@@ -12,10 +12,10 @@ define('REDIS_TIMEOUT', 0.2);
 define('REDIS_PASS', '');
 
 // you can edit these lines to configure new setting for your chat
-define('BOOM_DHOST', 'sql110.infinityfree.com');
-define('BOOM_DUSER', 'if0_42826265');
-define('BOOM_DPASS', 'fUE7JGTbG8');
-define('BOOM_DNAME', 'if0_42826265_chat_scopar');
+define('BOOM_DHOST', 'f3d10f8f4f2b6ac59e3b0d8fc7e8a8a9.db.pie.host');
+define('BOOM_DUSER', 'chat_2_user');
+define('BOOM_DPASS', 'jwt8moxJGZCyXz71');
+define('BOOM_DNAME', 'chat_2');
 
 // base system main path do not modify
 define('BOOM_PATH', dirname(__DIR__));
